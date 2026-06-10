@@ -1,0 +1,6 @@
+{
+  "name": "BloodLife",
+  "description": "A hyper-local blood donor finder platform for Bangladesh connecting donors, patients, and hospitals in emergencies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net - default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Standard Primitives & Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // --- Users Collection ---
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isOwner(userId) && isValidUser(incoming());
+      allow update: if isSignedIn() && isOwner(userId) && isValidUser(incoming())
+                       && incoming().email == existing().email
+                       && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin();
+    }
+
+    function isValidUser(data) {
+      return data.email is string && data.email.size() > 0 && data.email.size() <= 200
+             && data.role is string && (data.role == 'donor' || data.role == 'hospital' || data.role == 'patient' || data.role == 'admin')
+             && data.createdAt is timestamp;
+    }
+
+    // --- Donors Collection ---
+    match /donors/{userId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && isOwner(userId) && isValidDonor(incoming());
+      allow update: if isSignedIn() && isOwner(userId) && isValidDonor(incoming())
+                       && incoming().email == existing().email
+                       && incoming().createdAt == existing().createdAt;
+      allow delete: if isSignedIn() && (isOwner(userId) || isAdmin());
+    }
+
+    function isValidDonor(data) {
+      return data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 100
+             && data.email is string && data.email.size() <= 200
+             && data.bloodGroup is string && data.bloodGroup.size() <= 5
+             && data.phoneNumber is string && data.phoneNumber.size() <= 20
+             && data.district is string && data.district.size() <= 100
+             && data.area is string && data.area.size() <= 100
+             && data.availability is string && (data.availability == 'available' || data.availability == 'busy')
+             && data.lastDonationDate is string && data.lastDonationDate.size() <= 30
+             && data.createdAt is timestamp
+             && data.updatedAt is timestamp;
+    }
+
+    // --- Hospitals Collection ---
+    match /hospitals/{userId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isOwner(userId) && isValidHospital(incoming());
+      allow update: if isSignedIn() && isOwner(userId) && isValidHospital(incoming())
+                       && incoming().createdAt == existing().createdAt;
+      allow delete: if isSignedIn() && (isOwner(userId) || isAdmin());
+    }
+
+    function isValidHospital(data) {
+      return data.hospitalName is string && data.hospitalName.size() > 0 && data.hospitalName.size() <= 150
+             && data.contactPerson is string && data.contactPerson.size() <= 100
+             && data.phoneNumber is string && data.phoneNumber.size() <= 20
+             && data.district is string && data.district.size() <= 100
+             && data.area is string && data.area.size() <= 100
+             && data.address is string && data.address.size() <= 300
+             && data.createdAt is timestamp
+             && data.updatedAt is timestamp;
+    }
+
+    // --- EmergencyRequests Collection ---
+    match /emergencyRequests/{requestId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidRequest(incoming()) && incoming().createdBy == request.auth.uid;
+      allow update: if isSignedIn() && (
+        (existing().createdBy == request.auth.uid && isValidRequest(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt) ||
+        isAdmin()
+      );
+      allow delete: if isSignedIn() && (existing().createdBy == request.auth.uid || isAdmin());
+    }
+
+    function isValidRequest(data) {
+      return data.bloodGroup is string && data.bloodGroup.size() <= 5
+             && data.hospitalName is string && data.hospitalName.size() > 0 && data.hospitalName.size() <= 150
+             && data.district is string && data.district.size() <= 100
+             && data.area is string && data.area.size() <= 100
+             && data.contactNumber is string && data.contactNumber.size() <= 20
+             && data.notes is string && data.notes.size() <= 1000
+             && data.status is string && (data.status == 'active' || data.status == 'completed')
+             && data.createdBy is string
+             && data.createdAt is timestamp
+             && data.updatedAt is timestamp;
+    }
+
+    // --- Admins Collection ---
+    match /admins/{userId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Only manageable directly via manual console or server bootstrapping
+    }
+  }
+}

@@ -1,0 +1,473 @@
+import React, { useState, useEffect } from "react";
+import { useAuth } from "../context/AuthContext";
+import {
+  createEmergencyRequest,
+  getEmergencyRequests,
+  completeEmergencyRequest,
+  deleteEmergencyRequest
+} from "../lib/dataService";
+import { EmergencyRequest, DISTRICTS_DATA, BLOOD_GROUPS, BANGLADESH_GEOGRAPHY } from "../types";
+import { SearchDonorsTab } from "./SearchDonorsTab";
+import { EmergencyMatchCard } from "./EmergencyMatchCard";
+import {
+  Plus, User, MapPin, Phone, LogOut, CheckCircle, Trash2,
+  HeartHandshake, AlertTriangle, ListFilter, Sparkles, Search
+} from "lucide-react";
+
+export const PatientDashboard: React.FC = () => {
+  const { user, signOutUser, patientProfile } = useAuth();
+
+  const [requests, setRequests] = useState<EmergencyRequest[]>([]);
+  const [loadingReqs, setLoadingReqs] = useState(true);
+  const [successMsg, setSuccessMsg] = useState("");
+  const [activeTab, setActiveTab] = useState<"search" | "request" | "history">("search");
+
+  // Immediate matches helper
+  const [activeMatch, setActiveMatch] = useState<{
+    bloodGroup: string;
+    district: string;
+    area: string;
+  } | null>(null);
+
+  // New Request Fields
+  const [bloodGroup, setBloodGroup] = useState("");
+  const [hospitalName, setHospitalName] = useState("");
+  const [division, setDivision] = useState("");
+  const [district, setDistrict] = useState("");
+  const [area, setArea] = useState("");
+  const [contactNumber, setContactNumber] = useState("");
+  const [notes, setNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadPatientRequests = async () => {
+    if (!user) return;
+    setLoadingReqs(true);
+    try {
+      const all = await getEmergencyRequests();
+      // Filter by requests logged by current authenticated user
+      const filtered = all.filter((r) => r.createdBy === user.uid);
+      setRequests(filtered);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingReqs(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      loadPatientRequests();
+    }
+  }, [user]);
+
+  const handleCreateRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !bloodGroup || !hospitalName || !district || !area || !contactNumber) return;
+    setSubmitting(true);
+    setSuccessMsg("");
+    try {
+      await createEmergencyRequest({
+        bloodGroup,
+        hospitalName,
+        district,
+        area,
+        contactNumber,
+        notes,
+        createdBy: user.uid
+      });
+
+      // Show immediate matched donors!
+      setActiveMatch({ bloodGroup, district, area });
+
+      setBloodGroup("");
+      setHospitalName("");
+      setDivision("");
+      setDistrict("");
+      setArea("");
+      setNotes("");
+      setSuccessMsg("Emergency request filed successfully!");
+      
+      // Auto toggle to history to see progress
+      setActiveTab("history");
+      await loadPatientRequests();
+      setTimeout(() => setSuccessMsg(""), 4000);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCompleteRequest = async (id: string) => {
+    try {
+      await completeEmergencyRequest(id);
+      setSuccessMsg("Request status updated to completed.");
+      await loadPatientRequests();
+      setTimeout(() => setSuccessMsg(""), 3000);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDeleteRequest = async (id: string) => {
+    if (!window.confirm("Are you sure you want to retract this request?")) return;
+    try {
+      await deleteEmergencyRequest(id);
+      setSuccessMsg("Request removed from emergency directory.");
+      await loadPatientRequests();
+      setTimeout(() => setSuccessMsg(""), 3000);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const districtsForDivision = division ? Object.keys(BANGLADESH_GEOGRAPHY[division] || {}) : [];
+  const selectedLaunchAreas = district ? DISTRICTS_DATA[district] || [] : [];
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      {/* HEADER SECTION */}
+      <div className="bg-gradient-to-r from-red-650 via-red-600 to-rose-600 rounded-3xl p-6 md:p-8 text-white shadow-lg mb-8 relative overflow-hidden">
+        <div className="absolute top-0 right-0 p-5 opacity-10">
+          <User className="w-48 h-48 stroke-1 fill-white" />
+        </div>
+
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] uppercase font-bold bg-white/20 px-2.5 py-0.5 rounded-full tracking-wider border border-white/10">
+                Patient Portal
+              </span>
+              <span className="text-red-100 text-[10px] font-semibold">
+                Bangladesh Hyper-local Emergency System
+              </span>
+            </div>
+            <h1 className="text-xl md:text-2xl font-extrabold mt-1">
+              Welcome, {patientProfile?.fullName || user?.email}!
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={signOutUser}
+              className="bg-white/10 hover:bg-white/20 border border-white/10 text-white font-semibold text-xs px-4 py-2.5 rounded-2xl transition flex items-center gap-2"
+            >
+              <LogOut className="w-4 h-4" />
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {successMsg && (
+        <div className="mb-6 p-4 bg-emerald-50 border border-emerald-100 text-emerald-800 rounded-2xl font-medium flex items-center gap-2 text-sm shadow-sm">
+          <CheckCircle className="w-4 h-4 text-emerald-600" />
+          {successMsg}
+        </div>
+      )}
+
+      {/* STRIP TAB CONFIGURATION */}
+      <div className="mb-8 border-b border-slate-100 flex gap-4 overflow-x-auto pb-0.5">
+        <button
+          onClick={() => { setActiveTab("search"); setActiveMatch(null); }}
+          className={`pb-3 text-sm font-bold border-b-2 px-1 transition-all flex items-center gap-2 ${
+            activeTab === "search"
+              ? "border-red-600 text-red-650"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          <Search className="w-4.5 h-4.5" />
+          Search Local Donors
+        </button>
+        <button
+          onClick={() => { setActiveTab("request"); setActiveMatch(null); }}
+          className={`pb-3 text-sm font-bold border-b-2 px-1 transition-all flex items-center gap-2 ${
+            activeTab === "request"
+              ? "border-red-600 text-red-650"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          <Plus className="w-4.5 h-4.5" />
+          File New Blood Request
+        </button>
+        <button
+          onClick={() => { setActiveTab("history"); setActiveMatch(null); }}
+          className={`pb-3 text-sm font-bold border-b-2 px-1 transition-all flex items-center gap-2 ${
+            activeTab === "history"
+              ? "border-red-600 text-red-650"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          <ListFilter className="w-4.5 h-4.5" />
+          My Request List
+        </button>
+      </div>
+
+      {/* MATCHED PANEL POPUP */}
+      {activeMatch && (
+        <div className="mb-8">
+          <EmergencyMatchCard
+            bloodGroup={activeMatch.bloodGroup}
+            area={activeMatch.area}
+            district={activeMatch.district}
+            onClose={() => setActiveMatch(null)}
+          />
+        </div>
+      )}
+
+      {/* TAB RENDERING */}
+      {activeTab === "search" && (
+        <div className="space-y-4">
+          <SearchDonorsTab />
+        </div>
+      )}
+
+      {activeTab === "request" && (
+        <div className="max-w-xl mx-auto bg-white border border-slate-100 rounded-2xl shadow-sm p-6 md:p-8">
+          <div className="mb-6">
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <Plus className="w-5 h-5 text-red-600" />
+              File Emergency Blood Request
+            </h2>
+            <p className="text-slate-500 text-xs mt-1">
+              Broadcasting your request alerts local matches and keeps patients connected during critical care.
+            </p>
+          </div>
+
+          <form onSubmit={handleCreateRequest} className="space-y-4">
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Blood Group Demanded
+              </label>
+              <select
+                required
+                value={bloodGroup}
+                onChange={(e) => setBloodGroup(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-red-500/20"
+              >
+                <option value="">Choose Blood Group</option>
+                {BLOOD_GROUPS.map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Target Hospital / Facility Location
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Dhaka Medical College Hospital"
+                value={hospitalName}
+                onChange={(e) => setHospitalName(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Division
+                </label>
+                <select
+                  required
+                  value={division}
+                  onChange={(e) => {
+                    setDivision(e.target.value);
+                    setDistrict("");
+                    setArea("");
+                  }}
+                  className="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-red-500/10"
+                >
+                  <option value="">Select Division</option>
+                  {Object.keys(BANGLADESH_GEOGRAPHY).map((div) => (
+                    <option key={div} value={div}>{div}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                  District
+                </label>
+                <select
+                  required
+                  value={district}
+                  onChange={(e) => {
+                    setDistrict(e.target.value);
+                    setArea("");
+                  }}
+                  disabled={!division}
+                  className="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-red-500/10 disabled:opacity-50"
+                >
+                  <option value="">Select District</option>
+                  {districtsForDivision.map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Upazila / Area
+                </label>
+                <select
+                  required
+                  value={area}
+                  onChange={(e) => setArea(e.target.value)}
+                  disabled={!district}
+                  className="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-red-500/10 disabled:opacity-50"
+                >
+                  <option value="">Select Upazila / Area</option>
+                  {selectedLaunchAreas.map((a) => (
+                    <option key={a} value={a}>{a}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Emergency Dial Phone
+              </label>
+              <input
+                type="tel"
+                required
+                placeholder="e.g. 017xxxxxxxx"
+                value={contactNumber}
+                onChange={(e) => setContactNumber(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-3 py-2.5 text-xs font-bold font-mono focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                Special Attendant Notes / Details
+              </label>
+              <textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Declare any special request instructions (e.g. platelets demanded, transport support arranged, exchange donor needed)."
+                rows={3}
+                className="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl px-4 py-2.5 text-xs font-semibold focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs py-3 rounded-xl transition"
+            >
+              {submitting ? "Broadcasting..." : "Publish Emergency Alert"}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {activeTab === "history" && (
+        <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-6 md:p-8">
+          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <ListFilter className="w-5 h-5 text-slate-500" />
+            Your Created Blood Requests
+          </h2>
+          <p className="text-slate-500 text-xs mt-0.5 mb-6">
+            Keep track of open demands and coordinate donor collections. Marked completed to resolve alerts.
+          </p>
+
+          {loadingReqs ? (
+            <div className="space-y-4 animate-pulse">
+              <div className="h-16 bg-slate-50 border border-slate-100 rounded-xl"></div>
+              <div className="h-16 bg-slate-50 border border-slate-100 rounded-xl"></div>
+            </div>
+          ) : requests.length === 0 ? (
+            <div className="p-16 border border-dashed border-slate-100 rounded-xl text-center text-slate-400 flex flex-col items-center gap-3">
+              <AlertTriangle className="w-10 h-10 text-slate-350 stroke-1" />
+              <div>
+                <p className="font-semibold text-slate-700 text-sm">No requests launched yet</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  Once you submit an active request via the "File New Blood Request" tab, it will appear here.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4 font-sans">
+              {requests.map((req) => {
+                const isActive = req.status === "active";
+                return (
+                  <div
+                    key={req.id}
+                    className="p-4 bg-slate-50/60 border border-slate-100 hover:border-slate-200 rounded-xl transition"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <span className="w-12 h-12 bg-red-100 text-red-600 text-sm font-black flex items-center justify-center rounded-xl border border-red-50">
+                          {req.bloodGroup}
+                        </span>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-bold text-slate-800 text-sm">
+                              {req.hospitalName}
+                            </h3>
+                            <span
+                              className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
+                                isActive ? "bg-red-50 text-red-600 border border-red-100" : "bg-slate-105 text-slate-500"
+                              }`}
+                            >
+                              {req.status}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5 font-medium">
+                            <MapPin className="w-3.5 h-3.5 text-slate-400" /> {req.area}, {req.district}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {isActive && (
+                          <button
+                            onClick={() =>
+                              setActiveMatch({
+                                bloodGroup: req.bloodGroup,
+                                district: req.district,
+                                area: req.area
+                              })
+                            }
+                            className="text-[11px] font-bold text-red-650 bg-red-50 hover:bg-gradient-to-r hover:from-white hover:to-red-50 border border-red-150 px-3 py-1.5 rounded-xl inline-flex items-center gap-1 transition"
+                          >
+                            <Sparkles className="w-3 h-3" /> View Matches
+                          </button>
+                        )}
+                        {isActive && (
+                          <button
+                            onClick={() => handleCompleteRequest(req.id)}
+                            className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl transition"
+                          >
+                            Mark Completed
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleDeleteRequest(req.id)}
+                          className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {req.notes && (
+                      <p className="text-xs text-slate-650 mt-3 font-medium bg-white border border-slate-50 p-2.5 rounded-xl italic">
+                        "{req.notes}"
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
