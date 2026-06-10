@@ -64,7 +64,7 @@ export const SearchDonorsTab: React.FC<SearchDonorsTabProps> = ({
           Search Local Blood Donors
         </h2>
         <p className="text-slate-500 text-sm mt-1">
-          Filter and contact blood donors instantly. Sorted by availability and region.
+          রক্তদাতাদের তালিকা অনুসন্ধান ও সরাসরি যোগাযোগ করুন। এলাকা ও উপলব্ধতার ভিত্তিতে সাজানো।
         </p>
       </div>
 
@@ -165,7 +165,7 @@ export const SearchDonorsTab: React.FC<SearchDonorsTabProps> = ({
       {!loading && !error && (
         <div className="text-xs text-slate-500 mb-4 bg-slate-50 px-4 py-2 rounded-lg inline-flex items-center gap-1.5 border border-slate-100">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-          Found <span className="font-bold text-slate-800">{donors.length}</span> donors match your selection.
+          আপনার অনুসন্ধানে <span className="font-bold text-slate-800">{donors.length}</span> জন রক্তদাতা পাওয়া গেছে।
         </div>
       )}
 
@@ -204,9 +204,9 @@ export const SearchDonorsTab: React.FC<SearchDonorsTabProps> = ({
         <div className="p-12 border-2 border-dashed border-slate-100 rounded-2xl text-center text-slate-500 flex flex-col items-center gap-3">
           <Search className="w-12 h-12 text-slate-300 stroke-1" />
           <div>
-            <p className="font-semibold text-slate-700">No matching donors found</p>
+            <p className="font-semibold text-slate-700">রক্তদাতা পাওয়া যায়নি</p>
             <p className="text-sm text-slate-400 mt-1 max-w-md">
-              We couldn't find any donors in this specific filter. Try broadening your location district or using another blood group.
+              এই নির্দিষ্ট ফিল্টার সমূহের অধীনে কোন রক্তদাতা খুঁজে পাওয়া যায়নি। অনুগ্রহ করে জেলা বা বিভাগের অবস্থান পরিবর্তন করে আবার চেষ্টা করুন।
             </p>
           </div>
         </div>

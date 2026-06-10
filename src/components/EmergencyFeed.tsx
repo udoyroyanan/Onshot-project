@@ -313,8 +313,8 @@ export const EmergencyFeed: React.FC<EmergencyFeedProps> = ({ onBackToHome }) =>
             <Heart className="w-8 h-8 text-red-500" />
           </div>
           <h3 className="text-base font-extrabold text-slate-900">No matching requests found</h3>
-          <p className="text-xs text-slate-550 text-slate-500 mt-2 max-w-md mx-auto">
-            Try resetting your geographic markers or blood group choices, or publish your own emergency request onto the live public feed.
+          <p className="text-xs text-slate-500 mt-2 max-w-md mx-auto font-medium">
+            অনুগ্রহ করে আপনার নির্বাচিত রক্তের গ্রুপ কিংবা জেলা পরিবর্তন করে দেখুন, অথবা পাবলিক ফিডে সরাসরি আপনাদের নিজস্ব একটি জরুরী রক্তের আবেদন পোস্ট করুন।
           </p>
           <button
             onClick={() => {

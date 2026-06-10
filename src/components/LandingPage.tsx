@@ -98,8 +98,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 leading-[1.1] tracking-tight">
               Find Blood Donors <br />Near You in <span className="text-red-600 relative">Minutes.</span>
             </h1>
-            <p className="text-slate-500 text-base md:text-lg max-w-xl leading-relaxed">
-              BloodLife helps connect blood donors, hospitals, and patients instantly during emergencies. Zero fees. Hyper-local precision.
+            <p className="text-slate-500 text-base md:text-lg max-w-xl leading-relaxed font-semibold">
+              জরুরী পরিস্থিতিতে রক্তদাতা, হাসপাতাল এবং রোগীদের তাত্ক্ষণিকভাবে সংযুক্ত করতে সাহায্য করে BloodLife। কোন ফি নেই এবং সম্পূর্ণ নির্ভুল হাইপার-লোকাল সুবিধা।
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
@@ -135,7 +135,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                   <div>
                     <h4 className="font-extrabold text-slate-900 text-xs uppercase tracking-wider">Live SOS Requests</h4>
-                    <p className="text-[10px] text-slate-400 font-semibold uppercase mt-0.5">Real-time status</p>
+                    <p className="text-[10px] text-slate-400 font-semibold uppercase mt-0.5">তাত্ক্ষণিক রিয়েল-টাইম আপডেট</p>
                   </div>
                 </div>
 
@@ -158,7 +158,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
 
                 <div className="border-t border-slate-100 pt-4 text-center">
-                  <div className="text-[11px] font-bold text-slate-400">Total matched donors in system</div>
+                  <div className="text-[11px] font-bold text-slate-400">সিস্টেমে মোট সফল রক্তদাতা</div>
                   <div className="text-3xl font-black text-slate-900 mt-1">4,821+ <span className="text-xs text-red-500 font-bold">BD</span></div>
                 </div>
               </div>
@@ -192,7 +192,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="space-y-4 max-w-2xl mx-auto">
             <h2 className="text-xs font-extrabold uppercase tracking-widest text-red-600 bg-red-50 px-3 py-1 rounded-full inline-block">Simple Workflow</h2>
             <h3 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">How BloodLife Connects Lives</h3>
-            <p className="text-slate-500 text-sm md:text-base">Three easy steps to secure blood matches in critical health emergencies.</p>
+            <p className="text-slate-500 text-sm md:text-base font-semibold">গুরুতর স্বাস্থ্য জরুরী পরিস্থিতিতে রক্তদাতা পাওয়ার জন্য তিনটি সহজ পদক্ষেপ।</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -200,19 +200,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {
                 step: "1",
                 title: "Launch SOS Demand",
-                description: "Patients or hospitals submit an emergency alert detailing blood type, facility name, district, and area.",
+                description: "রোগী বা হাসপাতাল রক্তের গ্রুপ, হাসপাতালের নাম, জেলা এবং এলাকা উল্লেখ করে একটি জরুরী অ্যালার্ট পোস্ট করবেন।",
                 color: "bg-red-50 text-red-600 border-red-100"
               },
               {
                 step: "2",
                 title: "Algorithmic Precision Match",
-                description: "Our system aggregates coordinates and immediately maps local matching donors based on availability.",
+                description: "আমাদের সিস্টেম এলাকা অনুযায়ী তথ্য একত্রিত করে তাৎক্ষণিকভাবে স্থানীয় উপযুক্ত রক্তদাতাদের তালিকা প্রস্তুত করে।",
                 color: "bg-slate-900 text-white border-slate-800"
               },
               {
                 step: "3",
                 title: "Connect & Collect",
-                description: "Contact matched available donors directly via phone calls. Coordinate rapid collections without middlemen.",
+                description: "সরাসরি ফোন কলের মাধ্যমে উপলব্ধ রক্তদাতার সাথে যোগাযোগ করুন। কোন মধ্যস্বত্বভোগী ছাড়াই দ্রুত রক্ত সংগ্রহের ব্যবস্থা করুন।",
                 color: "bg-red-50 text-red-600 border-red-100"
               }
             ].map((node, i) => (
@@ -236,8 +236,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <AlertTriangle className="w-3.5 h-3.5 text-red-600 animate-pulse fill-red-100" /> Emergency Donor Finder
             </span>
             <h3 className="text-3xl font-black text-slate-900 leading-tight">Instant Hyper-Local Search Engine</h3>
-            <p className="text-slate-500 text-sm max-w-lg mx-auto">
-              You can search our database of verified Bangladeshi blood donors in real time. Choose parameters below to contact saving angels immediately.
+            <p className="text-slate-500 text-sm max-w-lg mx-auto font-semibold">
+              রিয়েল-টাইমে আমাদের বাংলাদেশ জুড়ে যাচাইকৃত রক্তদাতাদের ডাটাবেজ অনুসন্ধান করুন। নিচে প্রয়োজনীয় তথ্য নির্বাচন করে জীবন রক্ষাকারী ব্যক্তির সাথে তাৎক্ষণিক যোগাযোগ করুন।
             </p>
           </div>
 
@@ -251,7 +251,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="space-y-4">
             <h2 className="text-xs font-extrabold uppercase tracking-widest text-red-600 bg-red-50 px-3 py-1 rounded-full inline-block">Unique Values</h2>
             <h3 className="text-3xl font-black text-slate-900 tracking-tight">Why Choose BloodLife</h3>
-            <p className="text-slate-550 text-sm">Engineered of speed, transparency, and safety.</p>
+            <p className="text-slate-550 text-sm font-semibold">গতি, স্বচ্ছতা এবং নিরাপত্তার সাথে তৈরি রক্তদাতা প্ল্যাটফর্ম।</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -259,17 +259,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {
                 icon: Clock,
                 title: "Instant Response Rate",
-                description: "Saves hours in finding contacts. Maps available donors in minutes rather than manual social media posts."
+                description: "পরিচিত রক্তদাতা খুঁজতে ঘণ্টার পর ঘণ্টা সময় সাশ্রয় করে। ম্যানুয়াল ফেসবুক বা সোশ্যাল মিডিয়া পোস্টের পরিবর্তে মাত্র কয়েক মিনিটে রক্তদাতা খুঁজে বের করে।"
               },
               {
                 icon: Shield,
                 title: "Verified Privacy Guard",
-                description: "Security rules ensure data safety. Only authenticated users can access logs or direct contact numbers."
+                description: "নিরাপত্তা নীতি তথ্যের সুরক্ষা নিশ্চিত করে। কেবল নিবন্ধিত এবং যাচাইকৃত ব্যবহারকারীগণ সরাসরি রক্তদাতার মোবাইল নম্বর দেখতে পারেন।"
               },
               {
                 icon: Award,
                 title: "64 Districts Support",
-                description: "Hyper-local lookup is pre-populated with standard divisions, municipalities, and remote sub-districts."
+                description: "আমাদের সিস্টেমে সবকটি বিভাগ, জেলা, উপজেলা এবং দূরবর্তী এলাকাগুলোর নিখুঁত তালিকা আগে থেকেই সেট করা আছে।"
               }
             ].map((feature, i) => {
               const Icon = feature.icon;
@@ -293,8 +293,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-5xl mx-auto px-4 relative z-10 text-center space-y-6">
           <Heart className="w-12 h-12 text-red-500 fill-red-500 animate-pulse mx-auto" />
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">Be a Hero. Save a Patient's Life Today.</h2>
-          <p className="text-slate-400 text-sm max-w-xl mx-auto">
-            Your single packet of blood can revive three patients. It requires only 10 minutes of your day. Join as a registered donor now.
+          <p className="text-slate-300 text-sm max-w-xl mx-auto font-medium">
+            আপনার দেওয়া মাত্র এক ব্যাগ রক্ত বাঁচাতে পারে ৩টি তাজা প্রাণ। এর জন্য আপনার দিনের মাত্র ১০ মিনিট সময় প্রয়োজন হবে। আজই একজন নিবন্ধিত রক্তদাতা হিসেবে যোগ দিন।
           </p>
           <div className="pt-4">
             <button
